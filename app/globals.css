@@ -1,0 +1,613 @@
+@import 'tailwindcss';
+
+/* `dark:` utilities follow the data-theme attribute set on <html>. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ==========================================================================
+   Colour tokens. The palette comes from the hero: navy ink, the highlight
+   blue, Aku gold, and soft cool surfaces. Edit a value here and it changes
+   across the whole site.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --page-alt: #f4f7fc;
+  --ink: #061d3e;
+  --muted: #4b5b74;
+  --subtle: #5d6b82; /* 5:1 or better on every light surface */
+  --accent: #1f63e0; /* the hero's highlight blue */
+  --accent-soft: #e9f1fe;
+  --gold: #df9a3e;
+  --gold-ink: #a8651a; /* gold that is readable as text on white */
+  --line: #e4eaf3;
+  --line-strong: #cfd9e8;
+  --outline: #b9c6da;
+  --surface: #ffffff;
+  --surface-muted: #f6f8fc;
+  --chip: #eef3fb;
+  --card-shadow: 0 1px 2px rgba(6, 29, 62, 0.04), 0 14px 34px -14px rgba(6, 29, 62, 0.16);
+  --card-shadow-hover: 0 1px 2px rgba(6, 29, 62, 0.05), 0 26px 50px -18px rgba(31, 99, 224, 0.28);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #040f24;
+  --page-alt: #061631;
+  --ink: #ffffff;
+  --muted: #a8b6cc;
+  --subtle: #8d9fb9; /* 6:1 on dark surfaces */
+  --accent: #6fa8ff;
+  --accent-soft: rgba(111, 168, 255, 0.12);
+  --gold-ink: #f0b866;
+  --line: #142a4b;
+  --line-strong: #1e3a63;
+  --outline: #3a5680;
+  --surface: #0a1a35;
+  --surface-muted: #08172f;
+  --chip: #0f2447;
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 22px 44px -20px rgba(0, 0, 0, 0.7);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 26px 60px -20px rgba(31, 99, 224, 0.45);
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+
+  --color-page: var(--page);
+  --color-page-alt: var(--page-alt);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-outline: var(--outline);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-chip: var(--chip);
+  --color-navy: #061d3e;
+}
+
+@theme {
+  --breakpoint-md: 50rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-hanken), system-ui, sans-serif;
+  }
+  :target {
+    scroll-margin-top: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ==========================================================================
+   Shared building blocks, in the hero's language.
+   ========================================================================== */
+@layer components {
+  /* Small mono label above a heading, with a gold-to-blue tick. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-plex), ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+  }
+  .eyebrow-plain::before {
+    display: none;
+  }
+
+  .display-1 {
+    font-weight: 800;
+    font-size: clamp(40px, 6vw, 82px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .display-2 {
+    font-weight: 800;
+    font-size: clamp(32px, 4.3vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .display-3 {
+    font-weight: 800;
+    font-size: clamp(24px, 2.3vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: clamp(17px, 1.3vw, 20px);
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  /* The highlighted part of a headline, as in the hero. */
+  .hl {
+    color: var(--accent);
+  }
+  [data-theme='dark'] .hl {
+    text-shadow: 0 0 28px rgba(111, 168, 255, 0.45), 0 0 70px rgba(31, 99, 224, 0.35);
+  }
+
+  /* Buttons: gold primary and outlined ghost, matching the hero. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn:focus-visible {
+    outline: 3px solid #1f63e0;
+    outline-offset: 3px;
+  }
+  .btn-gold {
+    background: linear-gradient(180deg, #edb462 0%, #df9a3e 100%);
+    color: #061d3e;
+    box-shadow: 0 14px 30px rgba(223, 154, 62, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .btn-gold:hover {
+    box-shadow: 0 18px 38px rgba(223, 154, 62, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .btn-ghost {
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--surface) 40%, transparent);
+  }
+  [data-theme='dark'] .btn-ghost {
+    border-color: rgba(231, 238, 248, 0.55);
+    background: rgba(10, 37, 73, 0.55);
+  }
+  .btn-ghost:hover {
+    border-color: var(--gold);
+  }
+  /* Ghost button on the always-dark "night" panels. */
+  .btn-ghost-night {
+    border: 2px solid rgba(231, 238, 248, 0.55);
+    color: #ffffff;
+    background: rgba(10, 37, 73, 0.45);
+  }
+  .btn-ghost-night:hover {
+    border-color: var(--gold);
+  }
+  .btn-sm {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+
+  /* Text link with an arrow that slides on hover. */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .link-arrow svg {
+    transition: transform 0.25s ease;
+  }
+  .link-arrow:hover svg {
+    transform: translateX(4px);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--card-shadow);
+  }
+  .card-hover {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  }
+
+  /* Icon tile used on feature cards. */
+  .icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  /* Always-dark panel (the hero's night look), used in both themes. */
+  .night {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(180deg, #071a36 0%, #050f26 60%, #030a19 100%);
+  }
+  [data-theme='dark'] .night {
+    box-shadow: inset 0 0 0 1px rgba(111, 168, 255, 0.14);
+  }
+  .night .muted-night {
+    color: #b7c6dc;
+  }
+
+  /* Faint dot grid, as behind the hero in dark mode. */
+  .dot-grid {
+    background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1.1px, transparent 1.5px);
+    background-size: 30px 30px;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 75%);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+
+/* The "Pause animation" button sets data-motion="paused" on the page wrapper. */
+[data-motion='paused'] .pausable {
+  animation-play-state: paused !important;
+}
+
+/* Screenshots (.tilt-in) lean back and straighten once as they first scroll
+   into view: see components/reveal-on-scroll.tsx. It used to be tied to the
+   scroll position, so scrolling back up tipped them away again. */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.08); }
+}
+@keyframes travel {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes ticker {
+  to { transform: translateX(-33.3333%); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Aurora: the hero's soft colour clouds, for page tops and feature sections.
+   ========================================================================== */
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora > span {
+  position: absolute;
+  border-radius: 50%;
+}
+.aurora .a1 { width: 1100px; height: 820px; left: -320px; top: -360px; background: radial-gradient(closest-side, rgba(52, 112, 228, 0.24), rgba(52, 112, 228, 0.07) 55%, transparent); }
+.aurora .a2 { width: 1000px; height: 760px; right: -300px; top: -280px; background: radial-gradient(closest-side, rgba(130, 110, 235, 0.18), rgba(130, 110, 235, 0.05) 55%, transparent); }
+.aurora .a3 { width: 900px; height: 600px; left: 30%; top: 160px; background: radial-gradient(closest-side, rgba(232, 168, 80, 0.16), rgba(232, 168, 80, 0.05) 55%, transparent); }
+.aurora .a4 { width: 760px; height: 600px; right: 8%; top: 300px; background: radial-gradient(closest-side, rgba(40, 180, 155, 0.12), transparent 70%); }
+[data-theme='dark'] .aurora .a1 { background: radial-gradient(closest-side, rgba(31, 99, 224, 0.5), rgba(31, 99, 224, 0.16) 55%, transparent); }
+[data-theme='dark'] .aurora .a2 { background: radial-gradient(closest-side, rgba(92, 70, 190, 0.38), rgba(92, 70, 190, 0.1) 55%, transparent); }
+[data-theme='dark'] .aurora .a3 { background: radial-gradient(closest-side, rgba(223, 154, 62, 0.26), rgba(223, 154, 62, 0.07) 55%, transparent); }
+[data-theme='dark'] .aurora .a4 { background: radial-gradient(closest-side, rgba(14, 158, 134, 0.28), transparent 70%); }
+/* On the always-dark panels the clouds use the dark-mode colours in both themes. */
+.night .aurora .a1 { background: radial-gradient(closest-side, rgba(31, 99, 224, 0.55), rgba(31, 99, 224, 0.16) 55%, transparent); }
+.night .aurora .a2 { background: radial-gradient(closest-side, rgba(92, 70, 190, 0.4), rgba(92, 70, 190, 0.1) 55%, transparent); }
+.night .aurora .a3 { background: radial-gradient(closest-side, rgba(223, 154, 62, 0.3), rgba(223, 154, 62, 0.08) 55%, transparent); }
+.night .aurora .a4 { background: radial-gradient(closest-side, rgba(14, 158, 134, 0.3), transparent 70%); }
+/* The clouds are static: large drifting layers cost smooth scrolling on phones. */
+
+/* Fade the clouds out towards the bottom of a page top. */
+.aurora-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+/* ==========================================================================
+   Screen: a product screenshot in a tablet bezel, like the iPad in the hero.
+   ========================================================================== */
+.screen {
+  position: relative;
+  border-radius: clamp(18px, 2.4vw, 34px);
+  padding: clamp(6px, 0.9vw, 13px);
+  background: linear-gradient(180deg, #1b2535 0%, #0c1422 100%);
+  box-shadow:
+    0 0 0 1px rgba(6, 29, 62, 0.12),
+    0 40px 80px -30px rgba(6, 29, 62, 0.45),
+    0 18px 36px -18px rgba(6, 29, 62, 0.3);
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(12px, 1.6vw, 22px);
+}
+/* Dark mode: the glowing blue and gold rim from the hero's iPad. */
+[data-theme='dark'] .screen,
+.night .screen {
+  box-shadow:
+    0 0 0 1px rgba(111, 168, 255, 0.18),
+    0 40px 90px -30px rgba(0, 0, 0, 0.8);
+}
+.screen-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: clamp(18px, 2.4vw, 34px);
+  background: conic-gradient(from 200deg, #6fa8ff, #1f63e0, transparent 30%, #df9a3e 45%, #f6cd84 52%, transparent 66%, #0e9e86 80%, #6fa8ff);
+  filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme='dark'] .screen-glow,
+.night .screen-glow {
+  opacity: 0.55;
+}
+
+@keyframes rail {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+/* ==========================================================================
+   Range slider (audit calculator): blue-to-gold fill up to the thumb.
+   ========================================================================== */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.range:focus-visible {
+  outline: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--gold)) 0 0 / var(--p, 50%) 100% no-repeat, var(--chip);
+}
+.range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chip);
+}
+.range::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--gold);
+  box-shadow: 0 6px 16px -4px rgba(223, 154, 62, 0.7);
+  transition: transform 0.2s ease;
+}
+.range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--gold);
+  box-shadow: 0 6px 16px -4px rgba(223, 154, 62, 0.7);
+}
+.range:hover::-webkit-slider-thumb,
+.range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* ==========================================================================
+   Legal pages: comfortable long-form reading.
+   ========================================================================== */
+.legal-prose > section + section {
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--line);
+}
+.legal-prose h2 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.legal-prose h3 {
+  margin-top: 32px;
+  font-size: 19px;
+  font-weight: 800;
+}
+.legal-prose p,
+.legal-prose ul,
+.legal-prose address {
+  margin-top: 16px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.legal-prose ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.legal-prose li {
+  position: relative;
+  padding-left: 26px;
+}
+.legal-prose li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--accent));
+}
+.legal-prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.legal-prose a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.legal-prose address {
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Articles (guides and blog posts)
+   ========================================================================== */
+.article-prose > * + * {
+  margin-top: 20px;
+}
+.article-prose h2 {
+  margin-top: 52px;
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.article-prose h2:first-child {
+  margin-top: 0;
+}
+.article-prose p,
+.article-prose li {
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.article-prose > p:first-child {
+  font-size: 21px;
+  line-height: 1.65;
+  color: var(--ink);
+  font-weight: 500;
+}
+.article-prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.article-prose ul,
+.article-prose ol {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.article-prose ul > li {
+  position: relative;
+  padding-left: 28px;
+}
+.article-prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0.75em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--accent));
+}
+.article-prose ol {
+  counter-reset: step;
+}
+.article-prose ol > li {
+  position: relative;
+  padding-left: 46px;
+  counter-increment: step;
+}
+.article-prose ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-plex), monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+.article-prose a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
