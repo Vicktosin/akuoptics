@@ -1,0 +1,165 @@
+[
+ {
+  "slug": "optix",
+  "name": "Optix",
+  "date": "24 August 2026",
+  "price": "£417 per month",
+  "summary": "One of the best-established practice management systems in UK optics, now owned by EVEX Group and part-way through a replatform to Optix 2. Comprehensive, widely used, and priced at the top of the market.",
+  "suits": "Practices that want a long-established incumbent with a large installed base and are comfortable at the top of the market's price range.",
+  "sourceUrl": "https://www.optix.co.uk/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£417 per month. First two sites, £356 thereafter, plus a £39.95 per month security appliance",
+    "aku": "£249 a month for Core"
+   },
+   {
+    "label": "Mandatory extras",
+    "them": "£39.95/mo security appliance",
+    "aku": "None. No setup fee."
+   },
+   {
+    "label": "Migration",
+    "them": "Quoted per practice",
+    "aku": "Done for you, free."
+   },
+   {
+    "label": "Minimum term",
+    "them": "Not published",
+    "aku": "None. Leave when you like and export your data."
+   }
+  ]
+ },
+ {
+  "slug": "ocuco-acuitas",
+  "name": "Ocuco Acuitas",
+  "date": "24 August 2026",
+  "price": "Quote only",
+  "summary": "The largest player in the sector by acquisition count, with a broad product range across optical and lab software. Pricing is not published; it is quoted per practice.",
+  "suits": "Larger groups and multi-country operations that need a broad product range and are comfortable with quoted pricing.",
+  "sourceUrl": "https://www.ocuco.com/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "Quote only",
+    "aku": "£249 a month for Core"
+   },
+   {
+    "label": "Migration",
+    "them": "Quoted per practice",
+    "aku": "Done for you, free."
+   },
+   {
+    "label": "Minimum term",
+    "them": "Not published",
+    "aku": "None. Leave when you like and export your data."
+   }
+  ]
+ },
+ {
+  "slug": "optinet-nova",
+  "name": "Optinet NOVA",
+  "date": "24 August 2026",
+  "price": "£325 per month",
+  "summary": "Optinet's cloud platform, replacing the older on-premise Flex product. Owned by National Eyecare Group, which is itself owned by the CECOP buying group.",
+  "suits": "Practices already inside the National Eyecare Group ecosystem who want their software and buying group under one roof.",
+  "sourceUrl": "https://optinetuk.com/optinet-nova/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£325 per month. £305 for existing Optinet users; SMS charged at 6p per credit",
+    "aku": "£249 a month for Core"
+   },
+   {
+    "label": "Migration",
+    "them": "Not published; Flex users are being moved onto NOVA",
+    "aku": "Done for you, free."
+   }
+  ]
+ },
+ {
+  "slug": "optisoft",
+  "name": "Optisoft",
+  "date": "24 August 2026",
+  "price": "£140 per month",
+  "summary": "A long-standing UK optical software provider with modular pricing, no long contract and free data transfer. One of the more independent-friendly incumbents on commercial terms.",
+  "suits": "Price-sensitive single-site practices who want a modular system and are happy to keep the admin work in-house.",
+  "sourceUrl": "https://www.optisoft.co.uk/prices/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£140 per month. Plus £25 per additional module",
+    "aku": "£249 a month for Core"
+   }
+  ]
+ },
+ {
+  "slug": "i-clarity",
+  "name": "i-Clarity",
+  "date": "24 August 2026",
+  "price": "£165 to £395 per month",
+  "summary": "A tiered UK practice management system where several capabilities, including clinical records and online booking, are priced separately from the base subscription.",
+  "suits": "Practices that want to start on a low base tier and add capability gradually, and whose online booking volume is modest.",
+  "sourceUrl": "https://www.iclarityhub.co.uk/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£165 to £395 per month. By tier; clinical records +£100/mo on Core and Pro, online booking 95p per booked appointment, SMS 9.5p. Their published price list is dated 2025 and is the current document on their site",
+    "aku": "£249 a month for Core"
+   }
+  ]
+ },
+ {
+  "slug": "opticabase",
+  "name": "Opticabase",
+  "date": "24 August 2026",
+  "price": "£175 per month",
+  "summary": "A well-priced UK system with eGOS included, positioned as built by opticians for opticians. Acquired by EVEX Group, which also owns Optix.",
+  "suits": "Cost-conscious practices who want eGOS included and are comfortable inside a consolidating group.",
+  "sourceUrl": "https://www.opticabase.co.uk/prices/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£175 per month. Including eGOS; audiology +£30/mo",
+    "aku": "£249 a month for Core"
+   }
+  ]
+ },
+ {
+  "slug": "xeyex",
+  "name": "XEYEX",
+  "date": "24 August 2026",
+  "price": "£353 per month",
+  "summary": "A cloud practice management system for UK optical practices, priced towards the upper end with a one-off setup fee.",
+  "suits": "Practices that like the product and are comfortable with an upfront setup cost.",
+  "sourceUrl": "https://www.xeyex.co.uk/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£353 per month. Plus £725 setup; additional sites £323",
+    "aku": "£249 a month for Core"
+   },
+   {
+    "label": "Migration",
+    "them": "Setup fee applies",
+    "aku": "Done for you, free."
+   }
+  ]
+ },
+ {
+  "slug": "blink-oms",
+  "name": "Blink OMS",
+  "date": "24 August 2026",
+  "price": "£95 per month",
+  "summary": "The value option in UK optical software, well reviewed and genuinely inexpensive. If budget is the binding constraint, Blink is an honest answer.",
+  "suits": "Practices where the software budget is genuinely fixed and low, and the admin capacity to run recalls by hand exists in-house.",
+  "sourceUrl": "https://blinkoms.co.uk/",
+  "rows": [
+   {
+    "label": "Published price",
+    "them": "£95 per month. Plus VAT; optional extras published as eGOS £25/mo, SMS £5/mo and online booking £15/mo. Blink also lists three tiers whose individual prices are not published",
+    "aku": "£249 a month for Core"
+   }
+  ]
+ }
+]
