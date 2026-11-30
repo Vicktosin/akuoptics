@@ -36,6 +36,20 @@
 .hf[data-state='pre'] .hf-bg {
   opacity: 0;
 }
+/* Soft colour while the page's script loads, so the hero is never plain
+   white; the moving background fades in over it. */
+.hf[data-state='pre'] {
+  background:
+    radial-gradient(45% 55% at 82% 62%, rgba(52, 112, 228, 0.1), transparent 70%),
+    radial-gradient(40% 45% at 12% 88%, rgba(232, 168, 80, 0.1), transparent 70%),
+    #ffffff;
+}
+[data-theme='dark'] .hf[data-state='pre'] {
+  background:
+    radial-gradient(45% 55% at 20% 20%, rgba(31, 99, 224, 0.28), transparent 70%),
+    radial-gradient(40% 45% at 85% 85%, rgba(223, 154, 62, 0.16), transparent 70%),
+    linear-gradient(180deg, #071a36 0%, #040f24 55%, #030a19 100%);
+}
 .hf-bgbox {
   position: absolute;
   left: 50%;
@@ -185,11 +199,14 @@
 }
 [data-theme='dark'] .hf-btn-ghost { color: #ffffff; border-color: rgba(231, 238, 248, 0.55); background: rgba(10, 37, 73, 0.55); }
 
-/* Before the script starts (or if it never does), the text fades in on its own. */
+/* Before the script starts, everything waits hidden so the giant entrance
+   text always comes first. Only if the script never runs does the text fade
+   in on its own, late enough that a slow load never triggers it. */
+.hf[data-state='pre'] .hf-header,
 .hf[data-state='pre'] .hf-h1 .w,
 .hf[data-state='pre'] .hf-ctas {
   opacity: 0;
-  animation: hf-show 0.6s ease 2.2s forwards;
+  animation: hf-show 0.6s ease 8s forwards;
 }
 @keyframes hf-show { to { opacity: 1; } }
 

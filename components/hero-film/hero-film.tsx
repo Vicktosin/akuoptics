@@ -470,14 +470,9 @@ export function HeroFilm() {
       film.apply(T);
       kick.current();
     };
-    const whenIdle = (fn: () => void) => {
-      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-      if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 1200 });
-      else setTimeout(fn, 200);
-    };
-    const startLoad = () => whenIdle(() => { if (isMobile) void loadPhone(); else void loadFilm(); });
-    if (document.readyState === 'complete') startLoad();
-    else window.addEventListener('load', startLoad, { once: true });
+    // Start fetching the iPad (or phone) film as soon as the hero starts, so it
+    // is ready before the intro reaches HOLD_AT and the iPad rises on time.
+    const startLoad = () => { if (isMobile) void loadPhone(); else void loadFilm(); };
 
     /* ---------- clock ---------- */
     let T = reduce ? INTRO_LEN + 1.2 : 0;
@@ -518,10 +513,11 @@ export function HeroFilm() {
     measure();
     root.dataset.state = 'run';
     draw();
+    startLoad();
     const settle = () => {
       measure();
-      if (!isMobile && !film && document.readyState === 'complete') void loadFilm();
-      if (isMobile && !phone && document.readyState === 'complete') void loadPhone();
+      if (!isMobile && !film) void loadFilm();
+      if (isMobile && !phone) void loadPhone();
       if (!isMobile && T > total) T = total;
       draw();
     };
@@ -557,7 +553,6 @@ export function HeroFilm() {
       mo.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('load', startLoad);
       if (film) film.destroy();
       if (phone) phone.destroy();
       kick.current = () => {};
