@@ -124,7 +124,7 @@ function phoneScreen(T: number, lines: string[]) {
     S += HOLD + del + GAP + typ;
   });
   cycle = S;
-  const ENTER = 6.8; // the app screens start once the phone has spun in and landed (phone.ts)
+  const ENTER = 7.7; // the app screens start once the phone has spun in and landed (phone.ts)
   const t = T - TYPE_START;
   if (t < 0 || n === 1) return { scr: 0, since: Math.max(0, T - ENTER), prev: -1 };
   const loops = Math.floor(t / cycle), tc = t - loops * cycle;
@@ -161,7 +161,7 @@ function dustColours(stops: number[][]) {
 }
 
 export function HeroFilm() {
-  const { paused, togglePaused } = useMotion();
+  const { paused } = useMotion();
   const pausedRef = useRef(paused);
   const rootRef = useRef<HTMLElement>(null);
   const kick = useRef<() => void>(() => {});
@@ -711,10 +711,6 @@ export function HeroFilm() {
         </div>
 
         <div className="hf-phonebox" aria-hidden="true" />
-
-        <button type="button" className="hf-pause" onClick={togglePaused} aria-pressed={paused}>
-          {paused ? '▶ Play animation' : 'Ⅱ Pause animation'}
-        </button>
       </section>
     </div>
   );

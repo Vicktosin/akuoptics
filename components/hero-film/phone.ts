@@ -151,10 +151,11 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const out = (p: number) => 1 - Math.pow(1 - p, 3);
 const back = (p: number) => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
 const seg = (t: number, t0: number, d: number, e = out) => e(clamp01((t - t0) / d));
+const outQ = (p: number) => 1 - (1 - p) * (1 - p);
 
 // Phone motion (hero clock, seconds). The buttons finish arriving at about 5.45s.
-const SPIN_AT = 5.45, SPIN_LEN = 1.3; // the spin-in; the app screens start once it lands (ENTER in hero-film.tsx)
-const LEAN_AT = 10, LEAN_EVERY = 12, LEAN_DEG = 8; // the occasional lean to the side
+const SPIN_AT = 5.45, SPIN_LEN = 2.2; // the spin-in (slower, so the turns read clearly); the app screens start once it lands (ENTER in hero-film.tsx)
+const LEAN_AT = 11, LEAN_EVERY = 12, LEAN_DEG = 8; // the occasional lean to the side
 
 export function createPhone(box: HTMLElement) {
   box.innerHTML = html;
@@ -190,7 +191,7 @@ export function createPhone(box: HTMLElement) {
     // Entrance: as the buttons land, the phone rises while spinning fast from
     // its back, two and a half turns, and lands on its screen.
     const p = clamp01((T - SPIN_AT) / SPIN_LEN);
-    const spin = -900 * (1 - out(p));
+    const spin = -900 * (1 - outQ(p)); // starts gently, eases into the landing
     const rise = seg(T, SPIN_AT, SPIN_LEN, back);
     const landed = seg(T, SPIN_AT + SPIN_LEN, 0.6);
     // Then, every so often, a quick lean to the side and back upright.

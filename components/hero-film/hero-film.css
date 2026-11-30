@@ -329,25 +329,6 @@
 .hf-lite .hf-stage .rimGlow,
 .hf-lite .hf-dots { display: none !important; }
 
-/* ---------- pause button (moving content must be pausable) ---------- */
-.hf-pause {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 20;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(6, 29, 62, 0.25);
-  background: rgba(255, 255, 255, 0.8);
-  color: #061d3e;
-  font: 700 13px var(--font-hanken), system-ui, sans-serif;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-}
-.hf-pause:focus-visible { outline: 3px solid #1f63e0; outline-offset: 2px; }
-[data-theme='dark'] .hf-pause { background: rgba(6, 29, 62, 0.75); color: #ffffff; border-color: rgba(231, 238, 248, 0.3); }
-
 /* ---------- typewriter (phones) ---------- */
 .hf-typed { display: none; }
 .hf-caret {
@@ -412,7 +393,6 @@
   .hf-h1 .hi { display: block; min-height: 2.1em; }
   .hf-ctas { flex-wrap: nowrap; gap: 10px; margin-top: 16px; }
   .hf-btn { flex: 0 1 auto; justify-content: center; height: 50px; padding: 0 18px; font-size: 15px; border-radius: 14px; white-space: nowrap; }
-  .hf-pause { right: 10px; bottom: 10px; min-height: 40px; }
 }
 
 /* ---------- phone mockup (phones only, built by phone.ts) ----------
