@@ -28,6 +28,12 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 // x, y, speed x, speed y, reach x, reach y for each colour cloud
 const BLOBS_LIGHT = [[1250, 420, 0.12, 0.1, 260, 160], [-380, -470, 0.1, 0.13, 300, 140], [-520, 330, 0.08, 0.11, 220, 200], [200, 640, 0.07, 0.09, 420, 70], [1150, -480, 0.11, 0.08, 280, 150]];
 const BLOBS_DARK = [[-200, -260, 0.13, 0.09, 240, 140], [-260, -300, 0.11, 0.15, 300, 160], [1120, -220, 0.09, 0.12, 260, 180], [300, 560, 0.07, 0.1, 420, 90], [1300, 40, 0.16, 0.08, 200, 200]];
+// Phones paint the five clouds into one small canvas instead of moving five
+// huge layers. Same order as the .hf-blob elements (b5, b1, b4, b3, b2):
+// size, then colour, centre strength and mid strength (matches the CSS).
+const BLOB_SHAPES = [[1200, 1000], [1300, 1000], [1000, 900], [1400, 820], [1100, 900]];
+const BLOB_RGB_LIGHT = [[130, 110, 235, 0.28, 0.09], [52, 112, 228, 0.55, 0.18], [40, 180, 155, 0.3, 0.1], [232, 168, 80, 0.55, 0.18], [96, 156, 245, 0.5, 0.16]];
+const BLOB_RGB_DARK = [[92, 70, 190, 0.42, 0.12], [31, 99, 224, 0.75, 0.28], [14, 158, 134, 0.42, 0.12], [223, 154, 62, 0.62, 0.2], [111, 168, 255, 0.55, 0.18]];
 // y centre, thickness, amplitude, wavelength, speed, phase for each colour wave
 const RIBBONS = [[320, 300, 90, 1500, 1.1, 0], [540, 330, 120, 1300, -1.4, 2], [780, 360, 110, 1700, 1.7, 4], [990, 380, 130, 1400, -1.2, 1]];
 const RIBBON_COLOURS = [
@@ -172,6 +178,7 @@ export function HeroFilm() {
     const h1 = $<HTMLElement>('.hf-h1'), ctas = $<HTMLElement>('.hf-ctas'), header = $<HTMLElement>('.hf-header');
     const bgBox = $<HTMLElement>('.hf-bgbox'), stageBox = $<HTMLElement>('.hf-stagebox'), stage = $<HTMLElement>('.hf-stage');
     const blobs = [...root.querySelectorAll<HTMLElement>('.hf-blob')];
+    const blobCv = $<HTMLCanvasElement>('.hf-blobs'), bctx = blobCv.getContext('2d');
     const lines = $<SVGElement>('.hf-lines');
     const ribbons = $<HTMLCanvasElement>('.hf-ribbons'), rctx = ribbons.getContext('2d');
     const dustEl = $<HTMLCanvasElement>('.hf-dust'), dctx = dustEl.getContext('2d');
@@ -223,7 +230,7 @@ export function HeroFilm() {
       }
       isMobile = W < 900;
       if (isMobile) {
-        fieldDpr = Math.min(2, window.devicePixelRatio || 1);
+        fieldDpr = 1; // one canvas pixel per screen point; the specks are tiny squares anyway
         if (fieldEl.width !== Math.round(W * fieldDpr) || fieldEl.height !== Math.round(H * fieldDpr)) {
           fieldEl.width = Math.round(W * fieldDpr);
           fieldEl.height = Math.round(H * fieldDpr);
@@ -293,7 +300,8 @@ export function HeroFilm() {
         const o = seg(T, t0, d);
         w.style.opacity = String(o);
         w.style.transform = o < 1 ? `translateY(${(1 - o) * 30}px)` : '';
-        w.style.filter = o < 1 ? `blur(${(1 - o) * 10}px)` : '';
+        // blurring giant words is too heavy for phones; they rise and fade instead
+        w.style.filter = o < 1 && !isMobile ? `blur(${(1 - o) * 10}px)` : '';
       });
       const nO = seg(T, 4.8, 0.5), cO = seg(T, 4.95, 0.5);
       header.style.opacity = String(nO);
@@ -310,6 +318,9 @@ export function HeroFilm() {
 
     /* ---------- phones: typewriter headline and living buttons ---------- */
     const drawMobileLife = (T: number) => {
+      // fetch the phone mockup once the giant word has settled, so it does not
+      // compete with the start of the intro (it appears at 5.5s)
+      if (!phone && T >= 2) void loadPhone();
       const live = T >= 5.6;
       root.classList.toggle('hf-live', live);
       root.classList.toggle('hf-typing', T >= TYPE_START);
@@ -384,14 +395,29 @@ export function HeroFilm() {
       }
       dctx.globalAlpha = 1;
     };
+    // Phones: the specks are written straight into a pixel buffer and sent to
+    // the canvas once per frame, instead of thousands of separate draws.
+    let fImg: ImageData | null = null, fBuf: Uint32Array | null = null, fPackedFor: string[] | null = null;
+    const fPacked = new Uint32Array(24);
     const drawField = (t: number, o: number) => {
       if (!fctx || !field) return;
-      const w = W, h = H, f = field;
-      fctx.setTransform(fieldDpr, 0, 0, fieldDpr, 0, 0);
-      fctx.clearRect(0, 0, w, h);
+      const w = fieldEl.width, h = fieldEl.height, f = field;
+      if (w < 2 || h < 2) return;
       fieldEl.style.opacity = String(o);
-      if (o <= 0) return;
-      const sz = 1.9;
+      if (!fImg || fImg.width !== w || fImg.height !== h) {
+        fImg = fctx.createImageData(w, h);
+        fBuf = new Uint32Array(fImg.data.buffer);
+      }
+      const buf = fBuf!;
+      buf.fill(0);
+      if (o <= 0) { fctx.putImageData(fImg, 0, 0); return; }
+      if (fPackedFor !== dCols) {
+        dCols.forEach((col, i) => {
+          const [r, g, b] = (col.match(/\d+/g) || ['0', '0', '0']).map(Number);
+          fPacked[i] = (b << 16) | (g << 8) | r;
+        });
+        fPackedFor = dCols;
+      }
       for (let i = 0; i < f.n; i++) {
         const b = f.band[i];
         // specks flow sideways along their wave, so the whole field keeps travelling
@@ -415,12 +441,35 @@ export function HeroFilm() {
           y = c + f.v[i] * th + 4 * Math.sin(t * 1.9 + f.p[i]);
           a *= Math.min(1, u * 6, (1 - u) * 5) * 0.85;
         }
-        if (a < 0.04 || y < -4 || y > h + 4) continue;
-        fctx.fillStyle = dCols[b === 1 ? 23 - f.c[i] : f.c[i]];
-        fctx.globalAlpha = Math.min(1, a * 1.35);
-        fctx.fillRect(x, y, sz, sz);
+        if (a < 0.04 || x < 0 || y < 0 || x >= w - 1 || y >= h - 1) continue;
+        // a 2 x 2 speck; where specks overlap the stronger one wins
+        const al = Math.min(255, (a * 1.35 * 255) | 0), idx = (y | 0) * w + (x | 0);
+        if (buf[idx] >>> 24 >= al) continue;
+        const px = ((al << 24) | fPacked[b === 1 ? 23 - f.c[i] : f.c[i]]) >>> 0;
+        buf[idx] = px; buf[idx + 1] = px; buf[idx + w] = px; buf[idx + w + 1] = px;
       }
-      fctx.globalAlpha = 1;
+      fctx.putImageData(fImg, 0, 0);
+    };
+    // Phones: the colour clouds, painted small and stretched (they are soft anyway).
+    type BlobPos = { dx: number; dy: number; s: number; o: number };
+    const drawBlobs = (at: (i: number) => BlobPos) => {
+      if (!bctx) return;
+      const sc = 240 / 1920, cols = isDark ? BLOB_RGB_DARK : BLOB_RGB_LIGHT;
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.globalAlpha = 1;
+      bctx.clearRect(0, 0, 240, 135);
+      BLOB_SHAPES.forEach(([bw, bh], i) => {
+        const p = at(i), [r, g, b, a0, a1] = cols[i];
+        bctx.setTransform((bw / 2) * p.s * sc, 0, 0, (bh / 2) * p.s * sc, (p.dx + bw / 2) * sc, (p.dy + bh / 2) * sc);
+        const gr = bctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gr.addColorStop(0, `rgba(${r},${g},${b},${a0})`);
+        gr.addColorStop(0.55, `rgba(${r},${g},${b},${a1})`);
+        gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        bctx.globalAlpha = clamp01(p.o);
+        bctx.fillStyle = gr;
+        bctx.fillRect(-1, -1, 2, 2);
+      });
+      bctx.globalAlpha = 1;
     };
     let slowAt = -1;
     const drawBackground = (bt: number, T: number) => {
@@ -428,16 +477,23 @@ export function HeroFilm() {
       const calm = isDark ? 1 : T < 5.2 ? 0.18 : Math.min(1, 0.18 + ((T - 5.2) / 1.6) * 0.82);
       const boost = (T < INTRO_LEN ? 1 : Math.max(0.78, 1 - (T - INTRO_LEN) * 0.06)) * calm;
       const B = isDark ? BLOBS_DARK : BLOBS_LIGHT, amt = isMobile ? (isDark ? 0.75 : 0.8) : isDark ? 0.42 : 0.55;
-      blobs.forEach((b, i) => {
+      const blobAt = (i: number): BlobPos => {
         const [x, y, fx, fy, ax, ay] = B[i];
-        b.style.transform = `translate(${x + ax * Math.sin(bt * fx + i * 1.7)}px, ${y + ay * Math.cos(bt * fy + i * 0.9)}px) scale(${1 + 0.12 * Math.sin(bt * 0.21 + i)})`;
-        b.style.opacity = String(amt * boost * (0.85 + 0.15 * Math.sin(bt * 0.4 + i * 2)));
-      });
+        return { dx: x + ax * Math.sin(bt * fx + i * 1.7), dy: y + ay * Math.cos(bt * fy + i * 0.9), s: 1 + 0.12 * Math.sin(bt * 0.21 + i), o: amt * boost * (0.85 + 0.15 * Math.sin(bt * 0.4 + i * 2)) };
+      };
+      if (!isMobile) {
+        blobs.forEach((b, i) => {
+          const p = blobAt(i);
+          b.style.transform = `translate(${p.dx}px, ${p.dy}px) scale(${p.s})`;
+          b.style.opacity = String(p.o);
+        });
+      }
       if (isDark) lines.style.transform = `translateX(${-((bt * 38) % 1920)}px) translateY(${18 * Math.sin(bt * 0.3)}px)`;
       // the colour waves and specks move slowly, so 30 redraws a second is plenty
       if (Math.abs(bt - slowAt) >= 1 / 31 || bt < slowAt) {
         slowAt = bt;
         drawRibbons(bt, calm);
+        if (isMobile) drawBlobs(blobAt);
         if (isMobile) drawField(bt, Math.min(1, bt / 0.9));
         else drawDust(bt, Math.min(1, bt / 0.9));
       }
@@ -472,7 +528,8 @@ export function HeroFilm() {
     };
     // Start fetching the iPad (or phone) film as soon as the hero starts, so it
     // is ready before the intro reaches HOLD_AT and the iPad rises on time.
-    const startLoad = () => { if (isMobile) void loadPhone(); else void loadFilm(); };
+    // (Phones fetch their mockup a little later, from drawMobileLife.)
+    const startLoad = () => { if (!isMobile) void loadFilm(); };
 
     /* ---------- clock ---------- */
     let T = reduce ? INTRO_LEN + 1.2 : 0;
@@ -488,15 +545,18 @@ export function HeroFilm() {
     const frame = (now: number) => {
       raf = 0;
       if (!running()) return;
-      const dt = Math.min(0.1, (now - (last || now)) / 1000);
+      // up to a quarter second per frame, so a slow phone still plays the intro
+      // at its real speed instead of in slow motion
+      const dt = Math.min(0.25, (now - (last || now)) / 1000);
       last = now;
       // If this device struggles, drop the costliest extras and keep the story.
       if (!lite && dt > 0) {
         slowAvg = slowAvg * 0.95 + dt * 0.05;
-        if (bt > 3 && slowAvg > 0.028) {
+        if (bt > 2 && slowAvg > 0.028) {
           lite = true;
           root.classList.add('hf-lite');
           dust = buildDust(8000);
+          if (field) field = buildField(8000);
         }
       }
       bt += dt;
@@ -517,7 +577,7 @@ export function HeroFilm() {
     const settle = () => {
       measure();
       if (!isMobile && !film) void loadFilm();
-      if (isMobile && !phone) void loadPhone();
+      if (isMobile && !phone && T >= 2) void loadPhone();
       if (!isMobile && T > total) T = total;
       draw();
     };
@@ -574,6 +634,7 @@ export function HeroFilm() {
             <div className="hf-blob b4" />
             <div className="hf-blob b3" />
             <div className="hf-blob b2" />
+            <canvas className="hf-blobs" width={240} height={135} />
             <canvas className="hf-ribbons" width={240} height={131} />
             <svg className="hf-lines" viewBox="0 0 3840 1080">
               <defs>
