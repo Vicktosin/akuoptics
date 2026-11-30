@@ -124,7 +124,7 @@ function phoneScreen(T: number, lines: string[]) {
     S += HOLD + del + GAP + typ;
   });
   cycle = S;
-  const ENTER = 5.5;
+  const ENTER = 6.8; // the app screens start once the phone has spun in and landed (phone.ts)
   const t = T - TYPE_START;
   if (t < 0 || n === 1) return { scr: 0, since: Math.max(0, T - ENTER), prev: -1 };
   const loops = Math.floor(t / cycle), tc = t - loops * cycle;

@@ -142,18 +142,26 @@ const html =
   '<div class="hfp-shadow"></div><div class="hfp-tilt"><div class="hfp-rim"><i></i></div><div class="hfp-device"><div class="hfp-island"></div><div class="hfp-glass">' +
   '<div class="hfp-status"><b>10:24</b><span><i></i><i></i><i></i></span></div>' +
   [diary, record, recalls, queries].map(s => `<div class="hfp-scr"><div class="hfp-app">${s}</div></div>`).join('') +
-  '</div></div></div>';
+  '</div></div>' +
+  // the back of the phone, seen while it spins in
+  '<div class="hfp-back"><div class="hfp-cam"><i></i><i></i><i></i></div><img src="/aku/aku-icon-reversed.svg" alt="" width="392" height="328"></div>' +
+  '</div>';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const out = (p: number) => 1 - Math.pow(1 - p, 3);
 const back = (p: number) => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
 const seg = (t: number, t0: number, d: number, e = out) => e(clamp01((t - t0) / d));
 
+// Phone motion (hero clock, seconds). The buttons finish arriving at about 5.45s.
+const SPIN_AT = 5.45, SPIN_LEN = 1.3; // the spin-in; the app screens start once it lands (ENTER in hero-film.tsx)
+const LEAN_AT = 10, LEAN_EVERY = 12, LEAN_DEG = 8; // the occasional lean to the side
+
 export function createPhone(box: HTMLElement) {
   box.innerHTML = html;
   const $$ = (s: string, r: ParentNode = box) => [...r.querySelectorAll<HTMLElement>(s)];
   const $ = (s: string, r: ParentNode = box) => r.querySelector<HTMLElement>(s)!;
   const tilt = $('.hfp-tilt'), shadow = $('.hfp-shadow'), rim = $('.hfp-rim i');
+  const faces = [$('.hfp-device'), $('.hfp-back')];
   const screens = $$('.hfp-scr');
   const [sD, sR, sC, sQ] = screens;
   const set = (el: HTMLElement, o: number, tf = '') => {
@@ -179,19 +187,34 @@ export function createPhone(box: HTMLElement) {
 
   /** T: hero clock. scr: which screen (0-3). since: seconds since it started. prev: the screen before it. */
   const apply = (T: number, scr: number, since: number, prev: number) => {
-    // entrance, then a slow float with gentle 3D turns
-    const e = seg(T, 5.5, 1.1);
-    const fl = T > 6.6 ? 1 : e;
-    tilt.style.opacity = String(seg(T, 5.5, 0.5));
-    tilt.style.transform = `translateY(${(1 - e) * 140 + 6 * Math.sin(T * 1.1) * fl}px) rotateX(${(1 - e) * 24 + 3 * Math.sin(T * 0.7) * fl}deg) rotateY(${9 * Math.sin(T * 0.45) * fl}deg)`;
-    shadow.style.opacity = String(e * (0.85 + 0.15 * Math.sin(T * 1.1)));
+    // Entrance: as the buttons land, the phone rises while spinning fast from
+    // its back, two and a half turns, and lands on its screen.
+    const p = clamp01((T - SPIN_AT) / SPIN_LEN);
+    const spin = -900 * (1 - out(p));
+    const rise = seg(T, SPIN_AT, SPIN_LEN, back);
+    const landed = seg(T, SPIN_AT + SPIN_LEN, 0.6);
+    // Then, every so often, a quick lean to the side and back upright.
+    const w = T - LEAN_AT, lp = w >= 0 ? w % LEAN_EVERY : -1;
+    let lean = 0;
+    if (lp >= 0 && lp < 0.35) lean = -LEAN_DEG * out(lp / 0.35);
+    else if (lp >= 0.35 && lp < 1.4) {
+      const q = (lp - 0.35) / 1.05;
+      lean = -LEAN_DEG * Math.exp(-4 * q) * Math.cos(q * Math.PI * 1.5);
+    }
+    const bob = 4 * Math.sin(T * 1.1) * landed;
+    tilt.style.opacity = T >= SPIN_AT ? '1' : '0';
+    tilt.style.transform = `translateY(${(1 - rise) * 260 + bob}px) scale(${0.86 + 0.14 * out(p)}) rotateZ(${lean}deg) rotateY(${spin}deg)`;
+    const faceO = String(seg(T, SPIN_AT, 0.2));
+    faces.forEach(f => { if (f.style.opacity !== faceO) f.style.opacity = faceO; });
+    shadow.style.opacity = String(out(p) * (0.85 + 0.15 * Math.sin(T * 1.1)));
     rim.style.transform = `rotate(${T * 40}deg)`;
 
     // screen change: the new screen slides in, the old one slides out
     const sw = seg(since, 0, 0.5);
     screens.forEach((s, i) => {
       const showing = i === scr || (i === prev && sw < 1);
-      if (i === scr) set(s, 1, `translateX(${(1 - sw) * 100}%)`);
+      // the first screen is already on the phone as it lands; later ones slide in
+      if (i === scr) set(s, 1, prev < 0 ? '' : `translateX(${(1 - sw) * 100}%)`);
       else if (i === prev) set(s, 1 - sw * 0.6, `translateX(${-sw * 35}%)`);
       s.style.visibility = showing ? 'visible' : 'hidden';
     });

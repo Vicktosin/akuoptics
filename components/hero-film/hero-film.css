@@ -428,7 +428,7 @@
   height: 640px;
   margin-left: -150px;
   transform-origin: 50% 0;
-  perspective: 1300px;
+  perspective: 1800px;
   pointer-events: none;
   font-family: var(--font-hanken), system-ui, sans-serif;
   /* app colours, light */
@@ -443,7 +443,27 @@
 }
 .hfp-shadow { position: absolute; left: -50px; right: -50px; top: 40px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, rgba(6, 29, 62, 0.38), rgba(6, 29, 62, 0.14) 55%, rgba(6, 29, 62, 0)); opacity: 0; }
 [data-theme='dark'] .hfp-shadow { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0)); }
-.hfp-tilt { position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0; will-change: transform, opacity; }
+/* only transform is animated here: changing this element's opacity would flatten the 3D spin */
+.hfp-tilt { position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0; will-change: transform; }
+/* front and back of the phone: each shows only when it faces the viewer */
+.hfp-rim, .hfp-device, .hfp-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.hfp-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 46px;
+  overflow: hidden;
+  transform: rotateY(180deg);
+  background: linear-gradient(150deg, #1a4a8a 0%, #0b2a57 45%, #061d3e 75%, #04142c 100%);
+  box-shadow: 0 0 0 2px #e4e6ea, 0 0 0 4px #b9bdc4, inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+[data-theme='dark'] .hfp-back { box-shadow: 0 0 0 2px #4a4441, 0 0 0 4px #0f0d0c, inset 0 1px 1px rgba(255, 255, 255, 0.2); }
+/* camera bump, top left as seen from the back */
+.hfp-cam { position: absolute; left: 22px; top: 22px; width: 104px; height: 104px; border-radius: 30px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 6px 14px rgba(0, 0, 0, 0.3); }
+.hfp-cam i { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a6185 0 14%, #0a0f18 45%, #000 70%); box-shadow: 0 0 0 3px #1c2a40; }
+.hfp-cam i:nth-child(1) { left: 9px; top: 9px; }
+.hfp-cam i:nth-child(2) { left: 57px; top: 33px; }
+.hfp-cam i:nth-child(3) { left: 9px; top: 57px; }
+.hfp-back img { position: absolute; left: 50%; top: 50%; width: 92px; height: auto; transform: translate(-50%, -50%); opacity: 0.95; }
 .hfp-rim { display: none; position: absolute; inset: -5px; border-radius: 51px; overflow: hidden; }
 .hfp-rim i { position: absolute; left: 50%; top: 50%; width: 800px; height: 800px; margin: -400px 0 0 -400px; background: conic-gradient(from 0deg, #6fa8ff, #1f63e0 50deg, rgba(6, 29, 62, 0) 100deg, #df9a3e 160deg, #f6cd84 190deg, rgba(6, 29, 62, 0) 240deg, #0e9e86 285deg, #6fa8ff); }
 [data-theme='dark'] .hfp-rim { display: block; }
