@@ -125,7 +125,6 @@
   width: 100%;
   height: 100%;
   display: none;
-  image-rendering: pixelated; /* keeps the specks crisp when scaled up */
 }
 .hf-dots,
 .hf-vig {

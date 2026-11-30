@@ -229,13 +229,20 @@ export function HeroFilm() {
         dustEl.height = 840 * want; // the specks live in the lower band only
       }
       isMobile = W < 900;
+      // Colour waves: phones, and browsers without canvas blur (Safari), paint
+      // them tiny so stretching them up melts them into the background.
+      const rw = isMobile ? 40 : ribbonBlur ? 240 : 60, rh = Math.round((rw * 131) / 240);
+      if (ribbons.width !== rw) {
+        ribbons.width = rw;
+        ribbons.height = rh;
+      }
       if (isMobile) {
         fieldDpr = 1; // one canvas pixel per screen point; the specks are tiny squares anyway
         if (fieldEl.width !== Math.round(W * fieldDpr) || fieldEl.height !== Math.round(H * fieldDpr)) {
           fieldEl.width = Math.round(W * fieldDpr);
           fieldEl.height = Math.round(H * fieldDpr);
         }
-        if (!field) field = buildField(lowEnd ? 12000 : 24000);
+        if (!field) field = buildField(lowEnd ? 9000 : 15000);
         // the phone sits under the buttons (measured without the intro's transforms)
         const copy = ctas.offsetParent as HTMLElement | null;
         const copyBottom = (copy ? copy.offsetTop : 96) + ctas.offsetTop + ctas.offsetHeight;
@@ -345,10 +352,10 @@ export function HeroFilm() {
     /* ---------- background ---------- */
     const drawRibbons = (t: number, calm: number) => {
       if (!rctx || isDark) return;
-      const sx = 240 / 2200, sy = 131 / 1200;
+      const rw = ribbons.width, rh = ribbons.height, sx = rw / 2200, sy = rh / 1200;
       rctx.setTransform(1, 0, 0, 1, 0, 0);
-      rctx.clearRect(0, 0, 240, 131);
-      if (ribbonBlur) rctx.filter = 'blur(8px)';
+      rctx.clearRect(0, 0, rw, rh);
+      if (ribbonBlur) rctx.filter = `blur(${rw < 100 ? 2.5 : 8}px)`;
       rctx.setTransform(sx, 0, 0, sy, 0, 0);
       RIBBONS.forEach(([y0, th, amp, wl, sp, ph], r) => {
         const grad = rctx.createLinearGradient(0, 0, 2200, 0);
@@ -370,7 +377,8 @@ export function HeroFilm() {
         rctx.fillStyle = grad;
         rctx.fill();
       });
-      ribbons.style.opacity = String((isMobile ? 1 : 0.85) * calm);
+      // phones: a soft wash behind white, not bold bands
+      ribbons.style.opacity = String((isMobile ? 0.5 : 0.85) * calm);
     };
     const drawDust = (t: number, o: number) => {
       if (!dctx) return;
@@ -443,7 +451,8 @@ export function HeroFilm() {
         }
         if (a < 0.04 || x < 0 || y < 0 || x >= w - 1 || y >= h - 1) continue;
         // a 2 x 2 speck; where specks overlap the stronger one wins
-        const al = Math.min(255, (a * 1.35 * 255) | 0), idx = (y | 0) * w + (x | 0);
+        // fainter in light mode so the specks sit back in the white
+        const al = Math.min(255, (a * (isDark ? 1.1 : 0.6) * 255) | 0), idx = (y | 0) * w + (x | 0);
         if (buf[idx] >>> 24 >= al) continue;
         const px = ((al << 24) | fPacked[b === 1 ? 23 - f.c[i] : f.c[i]]) >>> 0;
         buf[idx] = px; buf[idx + 1] = px; buf[idx + w] = px; buf[idx + w + 1] = px;
@@ -476,7 +485,7 @@ export function HeroFilm() {
       // in light mode the colours stay quiet while the headline plays
       const calm = isDark ? 1 : T < 5.2 ? 0.18 : Math.min(1, 0.18 + ((T - 5.2) / 1.6) * 0.82);
       const boost = (T < INTRO_LEN ? 1 : Math.max(0.78, 1 - (T - INTRO_LEN) * 0.06)) * calm;
-      const B = isDark ? BLOBS_DARK : BLOBS_LIGHT, amt = isMobile ? (isDark ? 0.75 : 0.8) : isDark ? 0.42 : 0.55;
+      const B = isDark ? BLOBS_DARK : BLOBS_LIGHT, amt = isMobile ? (isDark ? 0.75 : 0.55) : isDark ? 0.42 : 0.55;
       const blobAt = (i: number): BlobPos => {
         const [x, y, fx, fy, ax, ay] = B[i];
         return { dx: x + ax * Math.sin(bt * fx + i * 1.7), dy: y + ay * Math.cos(bt * fy + i * 0.9), s: 1 + 0.12 * Math.sin(bt * 0.21 + i), o: amt * boost * (0.85 + 0.15 * Math.sin(bt * 0.4 + i * 2)) };
