@@ -424,15 +424,26 @@
 .hfp-shadow { position: absolute; left: -50px; right: -50px; top: 40px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, rgba(6, 29, 62, 0.38), rgba(6, 29, 62, 0.14) 55%, rgba(6, 29, 62, 0)); opacity: 0; }
 [data-theme='dark'] .hfp-shadow { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0)); }
 /* only transform is animated here: changing this element's opacity would flatten the 3D spin */
-.hfp-tilt { position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0; will-change: transform; }
-/* front and back of the phone: each shows only when it faces the viewer */
+/* The phone is 22px thick: the screen sits at z 0 (so at rest it is exactly
+   as sharp as a flat element), the back at -22px, and it spins about its middle. */
+.hfp-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50% -11px; opacity: 0; will-change: transform; }
+/* front and back of the phone: each shows only when it faces the viewer (phone.ts also hides the far one) */
 .hfp-rim, .hfp-device, .hfp-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+/* the body between them, only drawn during the spin */
+.hfp-body { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.hfp-plate { position: absolute; inset: -4px; border-radius: 50px; background: #b9bdc4; transform: translateZ(-7px); }
+.hfp-plate + .hfp-plate { transform: translateZ(-15px); }
+/* side rails: the straight part of each long edge, turned to face sideways */
+.hfp-side { position: absolute; top: 36px; width: 22px; height: 568px; left: -15px; border-radius: 11px; background: linear-gradient(90deg, #8f949c, #e9ecf0 40%, #c6cad1 62%, #9ba0a8); transform: translateZ(-11px) rotateY(90deg); }
+.hfp-side:last-child { left: 293px; }
+[data-theme='dark'] .hfp-plate { background: #2a2624; }
+[data-theme='dark'] .hfp-side { background: linear-gradient(90deg, #121010, #4a4441 40%, #2c2826 62%, #141211); }
 .hfp-back {
   position: absolute;
   inset: 0;
   border-radius: 46px;
   overflow: hidden;
-  transform: rotateY(180deg);
+  transform: translateZ(-22px) rotateY(180deg);
   background: linear-gradient(150deg, #1a4a8a 0%, #0b2a57 45%, #061d3e 75%, #04142c 100%);
   box-shadow: 0 0 0 2px #e4e6ea, 0 0 0 4px #b9bdc4, inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }

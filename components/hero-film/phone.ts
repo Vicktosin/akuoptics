@@ -143,6 +143,9 @@ const html =
   '<div class="hfp-status"><b>10:24</b><span><i></i><i></i><i></i></span></div>' +
   [diary, record, recalls, queries].map(s => `<div class="hfp-scr"><div class="hfp-app">${s}</div></div>`).join('') +
   '</div></div>' +
+  // the phone's body between front and back: two filler plates for the rounded
+  // corners and the metal side rails, only shown while it spins
+  '<div class="hfp-body"><i class="hfp-plate"></i><i class="hfp-plate"></i><i class="hfp-side"></i><i class="hfp-side"></i></div>' +
   // the back of the phone, seen while it spins in
   '<div class="hfp-back"><div class="hfp-cam"><i></i><i></i><i></i></div><img src="/aku/aku-icon-reversed.svg" alt="" width="392" height="328"></div>' +
   '</div>';
@@ -162,7 +165,10 @@ export function createPhone(box: HTMLElement) {
   const $$ = (s: string, r: ParentNode = box) => [...r.querySelectorAll<HTMLElement>(s)];
   const $ = (s: string, r: ParentNode = box) => r.querySelector<HTMLElement>(s)!;
   const tilt = $('.hfp-tilt'), shadow = $('.hfp-shadow'), rim = $('.hfp-rim i');
-  const faces = [$('.hfp-device'), $('.hfp-back')];
+  const front = [$('.hfp-device'), $('.hfp-rim')], backFace = $('.hfp-back'), body = $('.hfp-body');
+  const setO = (el: HTMLElement, v: string) => {
+    if (el.style.opacity !== v) el.style.opacity = v;
+  };
   const screens = $$('.hfp-scr');
   const [sD, sR, sC, sQ] = screens;
   const set = (el: HTMLElement, o: number, tf = '') => {
@@ -205,8 +211,15 @@ export function createPhone(box: HTMLElement) {
     const bob = 4 * Math.sin(T * 1.1) * landed;
     tilt.style.opacity = T >= SPIN_AT ? '1' : '0';
     tilt.style.transform = `translateY(${(1 - rise) * 260 + bob}px) scale(${0.86 + 0.14 * out(p)}) rotateZ(${lean}deg) rotateY(${spin}deg)`;
+    // Show only the face turned towards the viewer. backface-visibility alone is
+    // not enough on phones: the screen's own layers (status bar, app screens)
+    // escape it and show through the back.
     const faceO = String(seg(T, SPIN_AT, 0.2));
-    faces.forEach(f => { if (f.style.opacity !== faceO) f.style.opacity = faceO; });
+    const facing = Math.cos((spin * Math.PI) / 180) >= 0;
+    front.forEach(f => setO(f, facing ? faceO : '0'));
+    setO(backFace, facing ? '0' : faceO);
+    const spinning = p < 1 ? 'visible' : 'hidden';
+    if (body.style.visibility !== spinning) body.style.visibility = spinning;
     shadow.style.opacity = String(out(p) * (0.85 + 0.15 * Math.sin(T * 1.1)));
     rim.style.transform = `rotate(${T * 40}deg)`;
 
